@@ -331,7 +331,7 @@ const steps=[
 document.getElementById('steps').innerHTML=steps.map(([t,d],i)=>`<div class="step"><div class="n">${i+1}</div><h3>${t}</h3><p>${d}</p></div>`).join('');
 }
 </script>
-<script src="productos.js"></script>
+<script>document.write('<script src="productos.js?v='+Date.now()+'"><\/script>')</script>
 <script>
 {
 const $=i=>document.getElementById(i);
