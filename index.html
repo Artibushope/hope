@@ -160,8 +160,30 @@ label.ck input{width:24px;height:24px;min-height:0}
 button.btn{cursor:pointer}
 .btn.d{background:#b3412a;color:#fff}
 .msg{min-height:1.4em;font-weight:700;color:#b3412a;margin:0}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--gd);color:#fffaf1;padding:12px 20px;border-radius:999px;z-index:20;font-weight:700}
+.toast{z-index:60!important;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--gd);color:#fffaf1;padding:12px 20px;border-radius:999px;z-index:20;font-weight:700}
 .toast[hidden]{display:none}
+
+/* categoria */
+a.card{text-decoration:none;color:inherit;transition:transform .15s}
+a.card:hover{transform:translateY(-3px)}
+a.card:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.more{display:inline-block;margin-top:12px;font:600 16px Fredoka,sans-serif;color:var(--g)}
+#catView{position:fixed;inset:0;z-index:30;background:var(--bg);overflow-y:auto}
+#catView .top{position:sticky;top:0;z-index:2;background:var(--gd);color:var(--cream);display:flex;align-items:center;gap:12px;padding:10px max(5vw,16px)}
+#catView .top h2{color:var(--cream);margin:0;font-size:clamp(26px,4vw,36px)}
+.back{min-height:44px;padding:8px 18px;border-radius:999px;border:2px solid var(--cream);background:transparent;color:var(--cream);font:600 16px Fredoka,sans-serif;cursor:pointer}
+#catGrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr))}
+.pedir{margin-top:12px;width:100%;justify-content:center;cursor:pointer}
+.pedir:disabled{opacity:.5;cursor:not-allowed}
+.prod .pic{cursor:zoom-in}
+/* pedido */
+#dlgPed .pp{display:flex;gap:14px;align-items:center}
+#dlgPed .pp img{width:90px;height:90px;border-radius:16px;object-fit:cover;background:#e3ead3;flex:none}
+#dlgPed textarea{min-height:130px}
+.note{font-size:15px;color:var(--soft);margin:0}
+#dlgFoto{width:min(900px,calc(100% - 24px));background:#000}
+#dlgFoto img{width:100%;max-height:85vh;object-fit:contain}
+#dlgFoto button{position:absolute;top:10px;right:10px}
 </style>
 </head>
 <body>
@@ -289,6 +311,32 @@ button.btn{cursor:pointer}
 </section>
 
 
+<section id="catView" hidden aria-live="polite">
+  <div class="top"><button class="back" type="button" id="catBack">← Volver</button><h2 id="catTitle"></h2></div>
+  <div class="band"><div class="wrap">
+    <p id="catDesc"></p>
+    <div class="grid" id="catGrid"></div>
+    <div class="empty" id="catEmpty" hidden>Pronto subiremos fotos de esta colección. Mientras tanto, escríbenos por Instagram y te enseñamos lo que tenemos.</div>
+  </div></div>
+</section>
+
+<dialog id="dlgPed">
+  <form id="fPed" method="dialog">
+    <h3>Hacer mi pedido</h3>
+    <div class="pp"><img id="pedImg" alt=""><div><b id="pedNom"></b><div class="price" id="pedPre"></div></div></div>
+    <label>Tu nombre<input id="pedTu" autocomplete="name" maxlength="60" placeholder="Opcional"></label>
+    <label>Mensaje<textarea id="pedMsg" maxlength="600"></textarea></label>
+    <p class="note">Instagram no deja escribir el mensaje por ti: al tocar el botón lo copiamos y se abre el chat de Artibus Hope. Solo mantén presionado, toca <b>Pegar</b> y envíalo.</p>
+    <div class="acts" style="justify-content:stretch">
+      <button class="btn p" type="button" id="pedIg" style="flex:1;justify-content:center">Copiar y abrir Instagram</button>
+      <a class="btn o" id="pedWa" href="#" target="_blank" rel="noopener" hidden style="flex:1;justify-content:center">Enviar por WhatsApp</a>
+    </div>
+    <div class="acts"><button class="btn o sm" type="button" id="pedClose">Cerrar</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgFoto"><img id="fotoBig" alt=""><button class="btn p sm" type="button" id="fotoClose">Cerrar</button></dialog>
+
 <div class="toast" id="toast" hidden></div>
 
 <footer><p>© 2026 Artibus Hope · Joyería artesanal hecha a mano</p></footer>
@@ -321,7 +369,7 @@ const cards=[
  ['collares','Collares','Cuentas, dijes y colores que iluminan cualquier outfit.','#f7e0d8'],
  ['acero','Acero','Piezas en acero, resistentes y elegantes, para lucir todos los días.','#e7e8e4']
 ];
-document.getElementById('cards').innerHTML=cards.map(([k,t,d,bg])=>`<article class="card"><div class="pic" style="background:${bg}">${pics[k]}</div><div class="tx"><h3>${t}</h3><p>${d}</p></div></article>`).join('');
+window.AH_CARDS=cards;document.getElementById('cards').innerHTML=cards.map(([k,t,d,bg])=>`<a class="card" href="#${k}"><div class="pic" style="background:${bg}">${pics[k]}</div><div class="tx"><h3>${t}</h3><p>${d}</p><span class="more" data-n="${t}">Ver fotos →</span></div></a>`).join('');
 
 const steps=[
  ['Elige tu pieza','Mira nuestras publicaciones e historias destacadas en Instagram para ver los modelos disponibles.'],
@@ -373,10 +421,68 @@ function pintar(){
   $('empty').hidden=prods.length>0||!canEdit;
   chips();
   const lista=prods.filter(p=>filtro=='Todos'||p.cat==filtro);
-  $('prods').innerHTML=lista.map(p=>{
-    const img=p.foto?`<img src="fotos/${encodeURIComponent(p.foto)}" alt="${esc(p.nombre)}" loading="lazy">`:'<div class="ph">Sin foto</div>';
-    return `<article class="card prod${p.disp===false?' agot':''}"><div class="pic">${img}${p.disp===false?'<span class="sold">Agotado</span>':''}</div><div class="tx"><div class="cat">${esc(p.cat)}</div><h3>${esc(p.nombre)}</h3>${p.precio!=null&&p.precio!==''?`<div class="price">${esc(fmt(p.precio))}</div>`:''}${p.desc?`<p>${esc(p.desc)}</p>`:''}</div></article>`}).join('');
+  $('prods').innerHTML=lista.map(tarjeta).join('');
+  contar();
 }
+function tarjeta(p){
+  const img=p.foto?`<img src="fotos/${encodeURIComponent(p.foto)}" alt="${esc(p.nombre)}" loading="lazy" data-z="${esc(p.id)}">`:'<div class="ph">Sin foto</div>';
+  return `<article class="card prod${p.disp===false?' agot':''}"><div class="pic">${img}${p.disp===false?'<span class="sold">Agotado</span>':''}</div><div class="tx"><div class="cat">${esc(p.cat)}</div><h3>${esc(p.nombre)}</h3>${p.precio!=null&&p.precio!==''?`<div class="price">${esc(fmt(p.precio))}</div>`:''}${p.desc?`<p>${esc(p.desc)}</p>`:''}<button class="btn p pedir" type="button" data-p="${esc(p.id)}"${p.disp===false?' disabled':''}>${p.disp===false?'Agotado':'Pedir'}</button></div></article>`;
+}
+function contar(){
+  document.querySelectorAll('.more[data-n]').forEach(e=>{const n=prods.filter(p=>p.cat==e.dataset.n).length;e.textContent=n?`Ver ${n} foto${n>1?'s':''} →`:'Ver colección →'});
+}
+// vista de categoría
+const CATKEY={pulseras:'Pulseras',tobilleras:'Tobilleras',collares:'Collares',acero:'Acero',otros:'Otros'};
+let lastScroll=0;
+function ruta(){
+  const k=location.hash.slice(1).toLowerCase(),cat=CATKEY[k];
+  if(!cat){if(!$('catView').hidden){$('catView').hidden=true;document.body.style.overflow='';scrollTo(0,lastScroll)}return}
+  if($('catView').hidden)lastScroll=scrollY;
+  const info=(window.AH_CARDS||[]).find(c=>c[0]==k);
+  $('catTitle').textContent=cat;$('catDesc').textContent=info?info[2]:'';
+  const lista=prods.filter(p=>p.cat==cat);
+  $('catGrid').innerHTML=lista.map(tarjeta).join('');$('catEmpty').hidden=lista.length>0;
+  $('catView').hidden=false;$('catView').scrollTop=0;document.body.style.overflow='hidden';
+}
+addEventListener('hashchange',ruta);
+$('catBack').addEventListener('click',()=>{if(history.length>1&&CATKEY[location.hash.slice(1)])history.back();else location.hash='colecciones'});
+addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('catView').hidden&&!document.querySelector('dialog[open]'))$('catBack').click()});
+// pedir
+let pedido=null;
+const igUser=()=>String(contacto.ig||'artibus_hope').replace(/^@/,'').replace(/[^\w.]/g,'');
+function armarMsg(){
+  const p=pedido;if(!p)return'';
+  const tu=$('pedTu').value.trim();
+  return `¡Hola Artibus Hope! ✨${tu?' Soy '+tu+'.':''}\nQuiero pedir:\n• ${p.nombre} (${p.cat})${p.precio!=null&&p.precio!==''?' – '+fmt(p.precio):''}${p.foto?'\nFoto: '+new URL('fotos/'+encodeURIComponent(p.foto),location.href).href:''}\n¿Está disponible? ¿Cómo coordinamos el pago y la entrega?`;
+}
+let msgTocado=false;
+function abrirPedido(id){
+  pedido=prods.find(x=>x.id==id);if(!pedido)return;
+  $('pedImg').src=pedido.foto?'fotos/'+encodeURIComponent(pedido.foto):'logo.webp';
+  $('pedNom').textContent=pedido.nombre;$('pedPre').textContent=pedido.precio!=null&&pedido.precio!==''?fmt(pedido.precio):'';
+  msgTocado=false;$('pedMsg').value=armarMsg();actWa();
+  $('dlgPed').showModal();
+}
+function actWa(){
+  const tel=String(contacto.tel||'').replace(/\D/g,'');
+  $('pedWa').hidden=!tel;
+  if(tel)$('pedWa').href='https://wa.me/'+(tel.length==8?'506'+tel:tel)+'?text='+encodeURIComponent($('pedMsg').value);
+}
+$('pedTu').addEventListener('input',()=>{if(!msgTocado)$('pedMsg').value=armarMsg();actWa()});
+$('pedMsg').addEventListener('input',()=>{msgTocado=true;actWa()});
+$('pedIg').addEventListener('click',async()=>{
+  const m=$('pedMsg').value;
+  try{await navigator.clipboard.writeText(m)}catch(_){try{$('pedMsg').select();document.execCommand('copy')}catch(__){}}
+  $('pedIg').textContent='¡Copiado! Abriendo Instagram…';setTimeout(()=>$('pedIg').textContent='Copiar y abrir Instagram',4000);
+  window.open('https://ig.me/m/'+igUser(),'_blank','noopener');
+});
+$('pedClose').addEventListener('click',()=>$('dlgPed').close());
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-p]');if(b&&!b.disabled){abrirPedido(b.dataset.p);return}
+  const z=e.target.closest('img[data-z]');if(z){$('fotoBig').src=z.src;$('fotoBig').alt=z.alt;$('dlgFoto').showModal()}
+});
+$('fotoClose').addEventListener('click',()=>$('dlgFoto').close());
+$('dlgFoto').addEventListener('click',e=>{if(e.target.id=='dlgFoto')$('dlgFoto').close()});
 $('chips').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){filtro=b.dataset.c;pintar()}});
 $('prods').addEventListener('click',e=>{
   const a=e.target.closest('[data-e]'),d=e.target.closest('[data-d]');
@@ -387,7 +493,7 @@ $('prods').addEventListener('click',e=>{
 // datos desde productos.js
 prods=(window.PRODUCTOS||[]).map((p,k)=>({id:String(k),cat:'Otros',...p}));
 contacto=window.CONTACTO||{};
-pintarContacto();pintar();
+pintarContacto();pintar();ruta();
 }
 </script>
 </body>
