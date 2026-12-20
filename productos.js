@@ -6,7 +6,16 @@
 //  disp: true = disponible, false = agotado
 // ============================================================
 
-window.PRODUCTOS = [];
+window.PRODUCTOS = [
+  {
+    "nombre": "Pulsera de colores",
+    "cat": "Pulseras",
+    "precio": 2500,
+    "desc": "",
+    "disp": true,
+    "foto": "pulsera-de-colores-mxwfy2c0.jpg"
+  }
+];
 
 // ============================================================
 //  CONTACTO Y PAGOS
