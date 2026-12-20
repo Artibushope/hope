@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Administrar Artibus Hope</title>
+<link rel="icon" href="logo.webp">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--g:#5a7a35;--gd:#3f5a22;--bg:#f6f1e8;--card:#fffaf1;--ink:#26331a;--soft:#4d5c3c;--sun:#f2b33d;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif}
+header{background:var(--gd);color:#fffaf1;padding:12px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+header b{font:700 22px Fredoka,sans-serif;display:flex;align-items:center;gap:10px}
+header img{width:40px;height:40px;border-radius:50%}
+header a{color:#fffaf1;font-weight:700}
+main{max-width:900px;margin:0 auto;padding:20px 16px 80px}
+h1,h2,h3{font-family:Fredoka,sans-serif;line-height:1.1;margin:0 0 .5em}
+h1{font-size:32px;color:var(--g)}h2{font-size:26px;color:var(--g);margin-top:28px}
+.box{background:var(--card);border-radius:22px;padding:20px;margin:14px 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 22px;border-radius:999px;border:2px solid var(--g);background:var(--g);color:#fffaf1;font:600 17px Fredoka,sans-serif;cursor:pointer;text-decoration:none}
+.btn.o{background:transparent;color:var(--g)}
+.btn.d{background:#b3412a;border-color:#b3412a}
+.btn:disabled{opacity:.5;cursor:wait}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+label{display:grid;gap:4px;font-weight:700;font-size:15px}
+input,select,textarea{font:16px Nunito,sans-serif;padding:10px 12px;border-radius:14px;border:2px solid #b9c2a8;background:#fff;color:var(--ink);min-height:48px;width:100%}
+label.ck{display:flex;align-items:center;gap:10px}label.ck input{width:26px;height:26px;min-height:0}
+.form{display:grid;gap:14px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:520px){.row2{grid-template-columns:1fr}}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.list{display:grid;gap:12px}
+.item{display:flex;gap:14px;align-items:center;background:var(--card);border-radius:18px;padding:12px}
+.item img,.item .ph{width:72px;height:72px;border-radius:14px;object-fit:cover;background:#e3ead3;flex:none;display:grid;place-items:center;font-size:13px;color:var(--g)}
+.item .t{flex:1}
+.item .t b{display:block;font:600 19px Fredoka,sans-serif}
+.item .t span{color:var(--soft);font-size:15px}
+.prev{width:130px;height:130px;border-radius:18px;object-fit:cover;background:#e3ead3}
+.steps{padding-left:1.2em}.steps li{margin-bottom:8px}
+.msg{font-weight:700;margin:0}
+.ok{color:var(--g)}.err{color:#b3412a}
+.status{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--gd);color:#fffaf1;padding:12px 20px;border-radius:999px;font-weight:700;z-index:9;max-width:calc(100% - 32px);text-align:center}
+.small{font-size:15px;color:var(--soft)}
+</style>
+</head>
+<body>
+<header>
+  <b><img src="logo.webp" alt="">Administrar Artibus Hope</b>
+  <a href="./" target="_blank" rel="noopener">Ver mi página</a>
+</header>
+<main>
+
+<!-- PANTALLA DE ACCESO -->
+<section id="login">
+  <h1>Entrar a editar</h1>
+  <div class="box">
+    <p>Esta página es solo para ti. Para que pueda guardar cambios en tu web necesita una <b>llave de acceso</b> de tu cuenta de GitHub. Se crea una sola vez:</p>
+    <ol class="steps">
+      <li>Toca este botón (inicia sesión en GitHub si te lo pide):<br>
+        <a class="btn" style="margin-top:8px" href="https://github.com/settings/tokens/new?scopes=public_repo&amp;description=Editor%20Artibus%20Hope" target="_blank" rel="noopener">Crear mi llave en GitHub</a></li>
+      <li>En <b>Expiration</b> elige <b>No expiration</b> (o la fecha que prefieras).</li>
+      <li>Baja hasta el final y toca el botón verde <b>Generate token</b>.</li>
+      <li>Copia el código que aparece (empieza con <b>ghp_</b>) y pégalo aquí abajo.</li>
+    </ol>
+    <form class="form" id="fLogin">
+      <label>Tu llave de acceso<input id="tok" type="password" autocomplete="off" placeholder="ghp_..."></label>
+      <label class="ck"><input type="checkbox" id="remember" checked> Recordarme en este dispositivo</label>
+      <div class="acts"><button class="btn" type="submit" id="bLogin">Entrar</button></div>
+      <p class="msg err" id="loginMsg"></p>
+    </form>
+    <p class="small">La llave se guarda solo en este celular o computadora. No la compartas con nadie.</p>
+  </div>
+</section>
+
+<!-- PANEL -->
+<section id="panel" hidden>
+  <h1>Tus productos</h1>
+  <div class="acts"><button class="btn" type="button" id="bNew">+ Agregar producto</button></div>
+  <div class="list" id="list" style="margin-top:16px"></div>
+  <p class="small" id="emptyMsg" hidden>Todavía no tienes productos. Toca “Agregar producto”.</p>
+
+  <h2>Contacto y pagos</h2>
+  <form class="box form" id="fC">
+    <div class="row2">
+      <label>Número SINPE Móvil<input id="cSinpe" inputmode="tel"></label>
+      <label>A nombre de<input id="cNombre"></label>
+    </div>
+    <div class="row2">
+      <label>Usuario de Instagram<input id="cIg"></label>
+      <label>WhatsApp (opcional)<input id="cTel" inputmode="tel" placeholder="88888888"></label>
+    </div>
+    <label>Correo (opcional)<input id="cMail" type="email"></label>
+    <div class="acts"><button class="btn" type="submit">Guardar contacto</button></div>
+  </form>
+
+  <p style="margin-top:32px"><button class="btn o" type="button" id="bLogout">Cerrar sesión</button></p>
+</section>
+
+<!-- FORMULARIO PRODUCTO -->
+<section id="edit" hidden>
+  <h1 id="eTitle">Nuevo producto</h1>
+  <form class="box form" id="fP">
+    <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+      <img class="prev" id="pPrev" alt="">
+      <label style="flex:1">Foto<input type="file" id="pFoto" accept="image/*"></label>
+    </div>
+    <label>Nombre<input id="pNombre" required maxlength="80" placeholder="Pulsera arcoíris"></label>
+    <div class="row2">
+      <label>Categoría<select id="pCat"><option>Pulseras</option><option>Tobilleras</option><option>Collares</option><option>Acero</option><option>Otros</option></select></label>
+      <label>Precio en colones<input id="pPrecio" type="number" min="0" step="50" inputmode="numeric" placeholder="3500"></label>
+    </div>
+    <label>Descripción (opcional)<textarea id="pDesc" rows="3" maxlength="400" placeholder="Colores, materiales, talla…"></textarea></label>
+    <label class="ck"><input type="checkbox" id="pDisp" checked> Disponible (si lo desmarcas sale como “Agotado”)</label>
+    <p class="msg err" id="pMsg"></p>
+    <div class="acts">
+      <button class="btn" type="submit" id="pSave">Guardar</button>
+      <button class="btn o" type="button" id="pCancel">Cancelar</button>
+      <button class="btn d" type="button" id="pDel" hidden>Eliminar producto</button>
+    </div>
+  </form>
+</section>
+
+</main>
+<div class="status" id="status" hidden></div>
+
+<script>
+{
+const OWNER='Artibushope',REPO='hope',BRANCH='main',API=`https://api.github.com/repos/${OWNER}/${REPO}/contents/`;
+const $=i=>document.getElementById(i);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let token='',prods=[],contacto={},sha='',editIdx=-1,fotoBlob=null;
+
+const status=(t,ms)=>{const s=$('status');s.textContent=t;s.hidden=!t;clearTimeout(status.t);if(ms)status.t=setTimeout(()=>s.hidden=true,ms)};
+const show=id=>{for(const s of['login','panel','edit'])$(s).hidden=s!==id;scrollTo(0,0)};
+const b64enc=str=>{const b=new TextEncoder().encode(str);let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(s)};
+const b64dec=b=>new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\n/g,'')),c=>c.charCodeAt(0)));
+
+async function gh(path,opt={}){
+  const r=await fetch(API+path+(opt.method?'':`?ref=${BRANCH}&t=${Date.now()}`),{...opt,headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json',...(opt.body?{'Content-Type':'application/json'}:{})}});
+  if(!r.ok){const e=new Error(r.status==401?'La llave no es válida o venció.':r.status==404?'No se encontró el archivo o la llave no tiene permiso.':r.status==409?'Hubo un cambio al mismo tiempo, intenta de nuevo.':'Error de GitHub ('+r.status+')');e.status=r.status;throw e}
+  return r.json();
+}
+
+async function cargar(){
+  const f=await gh('productos.js');sha=f.sha;
+  const w={};new Function('window',b64dec(f.content))(w);
+  prods=Array.isArray(w.PRODUCTOS)?w.PRODUCTOS:[];contacto=w.CONTACTO||{};
+  pintar();
+  $('cSinpe').value=contacto.sinpe||'';$('cNombre').value=contacto.nombre||'';$('cIg').value=contacto.ig||'';$('cTel').value=contacto.tel||'';$('cMail').value=contacto.mail||'';
+}
+
+function pintar(){
+  $('emptyMsg').hidden=prods.length>0;
+  $('list').innerHTML=prods.map((p,i)=>`<div class="item">${p.foto?`<img src="fotos/${encodeURIComponent(p.foto)}" alt="" onerror="this.style.visibility='hidden'">`:'<div class="ph">Sin foto</div>'}<div class="t"><b>${esc(p.nombre)}</b><span>${esc(p.cat||'')}${p.precio!=null&&p.precio!==''?' · ₡'+esc(Number(p.precio).toLocaleString('es-CR')):''}${p.disp===false?' · Agotado':''}</span></div><button class="btn o" type="button" data-i="${i}">Editar</button></div>`).join('');
+}
+
+function archivo(){
+  return `// ============================================================
+//  PRODUCTOS DE ARTIBUS HOPE
+//  Lo más fácil es editarlos desde admin.html (tu panel).
+//  categoria: "Pulseras", "Tobilleras", "Collares", "Acero" u "Otros"
+//  precio: solo el número, sin ₡ ni puntos (ej: 3500)
+//  disp: true = disponible, false = agotado
+// ============================================================
+
+window.PRODUCTOS = ${JSON.stringify(prods,null,2)};
+
+// ============================================================
+//  CONTACTO Y PAGOS
+// ============================================================
+window.CONTACTO = ${JSON.stringify(contacto,null,2)};
+`;
+}
+
+async function guardarArchivo(msg){
+  const r=await gh('productos.js',{method:'PUT',body:JSON.stringify({message:msg,content:b64enc(archivo()),sha,branch:BRANCH})});
+  sha=r.content.sha;
+}
+
+// ---- acceso
+$('fLogin').addEventListener('submit',async e=>{
+  e.preventDefault();token=$('tok').value.trim();
+  if(!token){$('loginMsg').textContent='Pega tu llave primero.';return}
+  $('bLogin').disabled=true;$('loginMsg').textContent='';
+  try{await cargar();try{if($('remember').checked)localStorage.setItem('ah_tok',token)}catch(_){}show('panel')}
+  catch(err){$('loginMsg').textContent=err.message}
+  $('bLogin').disabled=false;
+});
+$('bLogout').addEventListener('click',()=>{try{localStorage.removeItem('ah_tok')}catch(_){}token='';$('tok').value='';show('login')});
+
+// ---- productos
+function abrir(i){
+  editIdx=i;fotoBlob=null;const p=prods[i]||{};
+  $('eTitle').textContent=i<0?'Nuevo producto':'Editar producto';
+  $('pNombre').value=p.nombre||'';$('pCat').value=p.cat||'Pulseras';$('pPrecio').value=p.precio??'';$('pDesc').value=p.desc||'';$('pDisp').checked=p.disp!==false;
+  $('pFoto').value='';$('pPrev').src=p.foto?'fotos/'+encodeURIComponent(p.foto):'';$('pDel').hidden=i<0;$('pMsg').textContent='';$('pSave').disabled=false;
+  show('edit');
+}
+$('bNew').addEventListener('click',()=>abrir(-1));
+$('list').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)abrir(+b.dataset.i)});
+$('pCancel').addEventListener('click',()=>show('panel'));
+
+function achicar(file){return new Promise((ok,no)=>{
+  const im=new Image(),u=URL.createObjectURL(file);
+  im.onload=()=>{const k=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no(new Error('foto')),'image/jpeg',.85)};
+  im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('foto'))};im.src=u})}
+const blobB64=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.readAsDataURL(b)});
+$('pFoto').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{fotoBlob=await achicar(f);$('pPrev').src=URL.createObjectURL(fotoBlob);$('pMsg').textContent=''}
+  catch(_){fotoBlob=null;$('pMsg').textContent='No se pudo leer esa foto. Prueba con otra (JPG o PNG).'}
+});
+const slug=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'producto';
+
+$('fP').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const nombre=$('pNombre').value.trim();if(!nombre){$('pMsg').textContent='Ponle un nombre.';return}
+  $('pSave').disabled=true;$('pMsg').textContent='';status('Guardando…');
+  try{
+    const viejo=prods[editIdx]||{};let foto=viejo.foto||'';
+    if(fotoBlob){
+      status('Subiendo foto…');
+      foto=slug(nombre)+'-'+Date.now().toString(36)+'.jpg';
+      await gh('fotos/'+foto,{method:'PUT',body:JSON.stringify({message:'Foto: '+nombre,content:await blobB64(fotoBlob),branch:BRANCH})});
+    }
+    const p={nombre,cat:$('pCat').value,precio:$('pPrecio').value===''?null:Number($('pPrecio').value),desc:$('pDesc').value.trim(),disp:$('pDisp').checked};
+    if(foto)p.foto=foto;
+    await cargar();// trae la última versión antes de guardar
+    if(editIdx<0)prods.unshift(p);else{const k=prods.findIndex(x=>x.nombre===viejo.nombre&&x.foto===viejo.foto);if(k<0)prods.unshift(p);else prods[k]=p}
+    status('Guardando producto…');
+    await guardarArchivo((editIdx<0?'Agregar: ':'Editar: ')+nombre);
+    pintar();show('panel');status('¡Listo! Se verá en tu página en 1 o 2 minutos.',5000);
+  }catch(err){$('pMsg').textContent=err.message;status('');$('pSave').disabled=false}
+});
+
+$('pDel').addEventListener('click',async()=>{
+  const p=prods[editIdx];if(!p)return;
+  if($('pDel').dataset.sure!=='1'){$('pDel').dataset.sure='1';$('pDel').textContent='Toca otra vez para confirmar';setTimeout(()=>{$('pDel').dataset.sure='';$('pDel').textContent='Eliminar producto'},4000);return}
+  $('pDel').dataset.sure='';$('pDel').textContent='Eliminar producto';
+  status('Eliminando…');
+  try{await cargar();prods=prods.filter(x=>!(x.nombre===p.nombre&&x.foto===p.foto));await guardarArchivo('Eliminar: '+p.nombre);pintar();show('panel');status('Producto eliminado.',4000)}
+  catch(err){$('pMsg').textContent=err.message;status('')}
+});
+
+// ---- contacto
+$('fC').addEventListener('submit',async e=>{
+  e.preventDefault();status('Guardando…');
+  try{
+    const nuevo={sinpe:$('cSinpe').value.trim(),nombre:$('cNombre').value.trim(),ig:$('cIg').value.trim().replace(/^@/,''),tel:$('cTel').value.trim(),mail:$('cMail').value.trim()};
+    await cargar();contacto=nuevo;
+    for(const[k,v]of Object.entries({cSinpe:'sinpe',cNombre:'nombre',cIg:'ig',cTel:'tel',cMail:'mail'}))$(k).value=nuevo[v];
+    await guardarArchivo('Actualizar contacto');status('¡Contacto guardado!',4000);
+  }catch(err){status(err.message,6000)}
+});
+
+// ---- entrar automático si ya hay llave guardada
+let saved='';try{saved=localStorage.getItem('ah_tok')||''}catch(_){}
+if(saved){token=saved;status('Entrando…');cargar().then(()=>{status('');show('panel')}).catch(()=>{status('');show('login')})}
+}
+</script>
+</body>
+</html>
