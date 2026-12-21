@@ -8,6 +8,14 @@
 
 window.PRODUCTOS = [
   {
+    "nombre": "Collar piedra Jade",
+    "cat": "Acero",
+    "precio": 4000,
+    "desc": "Acero inoxidable \nPiedra Jade",
+    "disp": true,
+    "foto": "collar-piedra-jade-mxwir98w.jpg"
+  },
+  {
     "nombre": "Collar apatita azul",
     "cat": "Acero",
     "precio": 4000,
