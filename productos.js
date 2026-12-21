@@ -8,12 +8,12 @@
 
 window.PRODUCTOS = [
   {
-    "nombre": "Pulsera de colores",
-    "cat": "Pulseras",
-    "precio": 2500,
-    "desc": "",
+    "nombre": "Collar apatita azul",
+    "cat": "Acero",
+    "precio": 4000,
+    "desc": "Piedra apátita azul, collar de acero inoxidable.",
     "disp": true,
-    "foto": "pulsera-de-colores-mxwfy2c0.jpg"
+    "foto": "collar-apatita-azul-mxwijxp9.jpg"
   }
 ];
 
